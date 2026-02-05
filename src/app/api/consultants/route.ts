@@ -27,10 +27,10 @@ export async function GET() {
             reviewCount: c.reviewCount,
             bio: c.bio,
             location: c.location,
-            languages: c.languages?.split(";"),
-            countries: c.countries?.split(";"),
-            universities: c.universities?.split(";"),
-            services: c.services,
+            languages: c.languages ? c.languages.split(";") : [],
+            countries: c.countries ? c.countries.split(";") : [],
+            universities: c.universities ? c.universities.split(";") : [],
+            services: c.services || [],
         }));
 
         return NextResponse.json(flattened);
