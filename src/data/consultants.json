@@ -1,0 +1,102 @@
+[
+  {
+    "id": "c1",
+    "name": "Sarah Jenkins",
+    "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah",
+    "role": "Visa Specialist",
+    "specialty": "Student Visas (F-1, J-1)",
+    "rating": 4.9,
+    "reviewCount": 124,
+    "bio": "Expert in navigating the complexities of US and UK student visa applications with a 98% success rate.",
+    "location": "New York, USA",
+    "languages": [
+      "English",
+      "Spanish"
+    ],
+    "countries": [
+      "USA",
+      "UK",
+      "Canada"
+    ],
+    "universities": [
+      "NYU",
+      "Columbia",
+      "UCL"
+    ]
+  },
+  {
+    "id": "c2",
+    "name": "Dr. Aris Thorne",
+    "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Aris",
+    "role": "Admissions Consultant",
+    "specialty": "Ivy League & Elite Universities",
+    "rating": 5.0,
+    "reviewCount": 89,
+    "bio": "Former admissions officer at Stanford. Helping students craft compelling narratives for their dream schools.",
+    "location": "Palo Alto, CA",
+    "languages": [
+      "English",
+      "Mandarin"
+    ],
+    "countries": [
+      "USA"
+    ],
+    "universities": [
+      "Stanford",
+      "Harvard",
+      "Yale",
+      "MIT"
+    ]
+  },
+  {
+    "id": "c3",
+    "name": "Elena Rodriguez",
+    "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Elena",
+    "role": "Study Abroad Advisor",
+    "specialty": "European Universities",
+    "rating": 4.7,
+    "reviewCount": 210,
+    "bio": "Specializing in affordable education options across Germany, France, and the Netherlands.",
+    "location": "Madrid, Spain",
+    "languages": [
+      "English",
+      "Spanish",
+      "German"
+    ],
+    "countries": [
+      "Germany",
+      "France",
+      "Netherlands"
+    ],
+    "universities": [
+      "TU Munich",
+      "Sorbonne",
+      "Utrecht"
+    ]
+  },
+  {
+    "id": "c4",
+    "name": "Kenji Yamamoto",
+    "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Kenji",
+    "role": "Visa Specialist",
+    "specialty": "Asia-Pacific Visas",
+    "rating": 4.8,
+    "reviewCount": 56,
+    "bio": "Assisting international students with visas for Japan, Australia, and Singapore.",
+    "location": "Tokyo, Japan",
+    "languages": [
+      "English",
+      "Japanese"
+    ],
+    "countries": [
+      "Japan",
+      "Australia",
+      "Singapore"
+    ],
+    "universities": [
+      "University of Tokyo",
+      "University of Sydney",
+      "NUS"
+    ]
+  }
+]

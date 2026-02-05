@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  avatar    String?
+  role      String   @default("STUDENT")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  consultant Consultant?
+  bookings   Booking[]
+}
+
+model Consultant {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id])
+  specialty    String
+  rating       Float    @default(5.0)
+  reviewCount  Int      @default(0)
+  bio          String?
+  location     String?
+  languages    String?
+  countries    String?
+  universities String?
+  
+  services     Service[]
+}
+
+model Service {
+  id           String   @id @default(cuid())
+  consultantId String
+  consultant   Consultant @relation(fields: [consultantId], references: [id])
+  title        String
+  description  String?
+  price        Float
+  duration     String
+  type         String
+
+  bookings     Booking[]
+}
+
+model Booking {
+  id        String   @id @default(cuid())
+  studentId String
+  student   User     @relation(fields: [studentId], references: [id])
+  serviceId String
+  service   Service  @relation(fields: [serviceId], references: [id])
+  date      DateTime
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+}
+
+model Application {
+  id           String   @id @default(cuid())
+  firstName    String
+  lastName     String
+  email        String
+  location     String
+  specialty    String
+  experience   Int
+  countries    String
+  universities String
+  bio          String
+  status       String   @default("PENDING")
+  createdAt    DateTime @default(now())
+}

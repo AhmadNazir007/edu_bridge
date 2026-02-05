@@ -1,0 +1,38 @@
+[
+    {
+        "id": "s1",
+        "consultantId": "c1",
+        "title": "US Student Visa Workshop",
+        "description": "A comprehensive deep dive into the F-1 visa process, including mock interviews.",
+        "price": 150,
+        "type": "Visa",
+        "duration": "2 hours"
+    },
+    {
+        "id": "s2",
+        "consultantId": "c1",
+        "title": "Visa Document Review",
+        "description": "Professional audit of your visa application documents to ensure compliance.",
+        "price": 75,
+        "type": "Visa",
+        "duration": "1 hour"
+    },
+    {
+        "id": "s3",
+        "consultantId": "c2",
+        "title": "Ivy League Essay Coaching",
+        "description": "One-on-one sessions to refine your personal statement and supplemental essays.",
+        "price": 300,
+        "type": "Admission",
+        "duration": "3 sessions"
+    },
+    {
+        "id": "s4",
+        "consultantId": "c3",
+        "title": "DAAD Scholarship Application Guide",
+        "description": "Step-by-step assistance for applying to scholarships in Germany.",
+        "price": 100,
+        "type": "Study Abroad",
+        "duration": "1.5 hours"
+    }
+]

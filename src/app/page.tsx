@@ -1,65 +1,124 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { Button } from "@/components/ui/button";
+import { motion } from "framer-motion";
+import { Search, Rocket, ShieldCheck, Zap } from "lucide-react";
+import Link from "next/link";
+import { usePerspective } from "@/context/perspective-context";
+
+export default function LandingPage() {
+  const { setPerspective } = usePerspective();
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="flex flex-col gap-20 pb-20">
+      {/* Hero Section */}
+      <section className="relative flex flex-col items-center justify-center text-center gap-6 py-20 overflow-hidden">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5 }}
+          className="absolute inset-0 -z-10 flex items-center justify-center"
+        >
+          <div className="h-[400px] w-[400px] rounded-full bg-primary/10 blur-[100px]" />
+          <div className="h-[300px] w-[300px] rounded-full bg-blue-500/10 blur-[80px]" />
+        </motion.div>
+
+        <motion.h1
+          className="text-5xl md:text-7xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-primary to-blue-600"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+        >
+          Bridge the Gap to <br /> Your Global Future
+        </motion.h1>
+
+        <motion.p
+          className="text-xl text-muted-foreground max-w-[700px]"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+        >
+          Connect with world-class consultants for visas, admissions, and study abroad programs.
+          Expert guidance tailored to your dreams.
+        </motion.p>
+
+        <motion.div
+          className="flex flex-col sm:flex-row gap-4 mt-4"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+        >
+          <Button size="lg" className="rounded-full px-8 text-lg font-semibold group" asChild>
+            <Link href="/student/search" onClick={() => setPerspective("student")}>
+              Find a Consultant
+              <Search className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
+            </Link>
+          </Button>
+          <Button size="lg" variant="outline" className="rounded-full px-8 text-lg font-semibold border-2" asChild>
+            <Link href="/consultant/apply" onClick={() => setPerspective("consultant")}>
+              Apply as Consultant
+              <Rocket className="ml-2 h-5 w-5" />
+            </Link>
+          </Button>
+        </motion.div>
+      </section>
+
+      {/* Features Section */}
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-8 px-4">
+        {[
+          {
+            title: "Verified Experts",
+            desc: "Every consultant on edu_bridge is manually vetted for expertise and reliability.",
+            icon: ShieldCheck,
+            color: "text-blue-500"
+          },
+          {
+            title: "Instant Booking",
+            desc: "Schedule sessions and pay securely in seconds directly through our platform.",
+            icon: Zap,
+            color: "text-amber-500"
+          },
+          {
+            title: "Holistic Support",
+            desc: "From visa paperwork to university essays, we cover every step of your journey.",
+            icon: Rocket,
+            color: "text-primary"
+          }
+        ].map((feature, idx) => (
+          <motion.div
+            key={feature.title}
+            className="p-8 rounded-2xl border bg-card hover:shadow-xl transition-all duration-300 group"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 + idx * 0.1 }}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <div className={`p-3 rounded-xl bg-muted w-fit mb-6 transition-colors group-hover:bg-primary/10`}>
+              <feature.icon className={`h-8 w-8 ${feature.color}`} />
+            </div>
+            <h3 className="text-xl font-bold mb-3">{feature.title}</h3>
+            <p className="text-muted-foreground leading-relaxed">
+              {feature.desc}
+            </p>
+          </motion.div>
+        ))}
+      </section>
+
+      {/* Stats Section */}
+      <section className="bg-muted/50 rounded-3xl p-12 text-center">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+          {[
+            { label: "Active Consultants", value: "500+" },
+            { label: "Students Helped", value: "10k+" },
+            { label: "Visa Success Rate", value: "98%" },
+            { label: "Countries Covered", value: "45+" }
+          ].map((stat) => (
+            <div key={stat.label} className="flex flex-col gap-2">
+              <span className="text-4xl font-bold text-primary">{stat.value}</span>
+              <span className="text-sm text-muted-foreground uppercase tracking-widest">{stat.label}</span>
+            </div>
+          ))}
         </div>
-      </main>
+      </section>
     </div>
   );
 }
