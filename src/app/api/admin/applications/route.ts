@@ -1,8 +1,15 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { getCurrentUser } from "@/lib/auth";
 
 export async function GET() {
     try {
+        const user = await getCurrentUser();
+
+        if (!user || user.role !== "ADMIN") {
+            return NextResponse.json({ error: "Admin access required" }, { status: 403 });
+        }
+
         const applications = await prisma.application.findMany({
             where: {
                 status: "PENDING"

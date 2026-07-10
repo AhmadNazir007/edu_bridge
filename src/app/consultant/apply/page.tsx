@@ -28,18 +28,23 @@ import {
     User,
     Mail,
     Briefcase,
-    AlertCircle
+    AlertCircle,
+    Lock
 } from "lucide-react";
 import { usePerspective } from "@/context/perspective-context";
 
 export default function ApplyPage() {
     const [step, setStep] = useState(1);
     const [isSubmitted, setIsSubmitted] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [error, setError] = useState("");
     const { setPerspective } = usePerspective();
     const [formData, setFormData] = useState({
         firstName: "",
         lastName: "",
         email: "",
+        password: "",
+        confirmPassword: "",
         location: "",
         specialty: "",
         experience: "",
@@ -52,12 +57,18 @@ export default function ApplyPage() {
     const handleBack = () => setStep(prev => prev - 1);
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setError("");
+        setIsSubmitting(true);
+
         try {
             const res = await fetch("/api/consultant/apply", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(formData),
             });
+
+            const data = await res.json();
+
             if (res.ok) {
                 setIsSubmitted(true);
                 // Auto-switch perspective to consultant after a short delay
@@ -65,11 +76,13 @@ export default function ApplyPage() {
                     setPerspective("consultant");
                 }, 2000);
             } else {
-                alert("Failed to submit application. Please try again.");
+                setError(data.error || "Failed to submit application. Please try again.");
             }
         } catch (error) {
             console.error("Submission error:", error);
-            alert("An error occurred. Please try again.");
+            setError("An error occurred. Please try again.");
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -96,7 +109,7 @@ export default function ApplyPage() {
                                             {step > s ? <CheckCircle2 className="h-5 w-5" /> : s}
                                         </div>
                                         <span className={`text-xs font-semibold uppercase tracking-wider hidden sm:block ${step === s ? 'text-primary' : 'text-muted-foreground'}`}>
-                                            {s === 1 ? "Personal" : s === 2 ? "Professional" : "Review"}
+                                            {s === 1 ? "Account" : s === 2 ? "Professional" : "Review"}
                                         </span>
                                         {s < 3 && <div className="h-[1px] w-8 bg-muted sm:w-16" />}
                                     </div>
@@ -109,6 +122,12 @@ export default function ApplyPage() {
                                     <CardDescription>Join our platform and help students achieve their dreams.</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-6">
+                                    {error && (
+                                        <div className="rounded-md border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">
+                                            {error}
+                                        </div>
+                                    )}
+
                                     {step === 1 && (
                                         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
                                             <div className="grid grid-cols-2 gap-4">
@@ -121,9 +140,36 @@ export default function ApplyPage() {
                                                     <Input id="lastName" placeholder="Doe" value={formData.lastName} onChange={handleChange} required />
                                                 </div>
                                             </div>
+                                            <div className="border-t pt-4">
+                                                <div className="flex items-center gap-2 text-sm font-semibold">
+                                                    <Lock className="h-4 w-4 text-primary" />
+                                                    Account details
+                                                </div>
+                                                <p className="mt-1 text-xs text-muted-foreground">
+                                                    These credentials are used to log in after admin approval.
+                                                </p>
+                                            </div>
                                             <div className="space-y-2">
                                                 <Label htmlFor="email">Work Email</Label>
-                                                <Input id="email" type="email" placeholder="john@example.com" value={formData.email} onChange={handleChange} required />
+                                                <div className="relative">
+                                                    <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                                                    <Input id="email" type="email" placeholder="john@example.com" className="pl-10" value={formData.email} onChange={handleChange} required />
+                                                </div>
+                                            </div>
+                                            <div className="space-y-2">
+                                                <Label htmlFor="password">Account Password</Label>
+                                                <div className="relative">
+                                                    <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                                                    <Input id="password" type="password" className="pl-10" value={formData.password} onChange={handleChange} required minLength={8} />
+                                                </div>
+                                                <p className="text-[10px] text-muted-foreground">Use this password to log in after your application is approved.</p>
+                                            </div>
+                                            <div className="space-y-2">
+                                                <Label htmlFor="confirmPassword">Confirm Password</Label>
+                                                <div className="relative">
+                                                    <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                                                    <Input id="confirmPassword" type="password" className="pl-10" value={formData.confirmPassword} onChange={handleChange} required minLength={8} />
+                                                </div>
                                             </div>
                                             <div className="space-y-2">
                                                 <Label htmlFor="location">Base Location</Label>
@@ -199,7 +245,9 @@ export default function ApplyPage() {
                                     {step < 3 ? (
                                         <Button type="button" onClick={handleNext}>Next Step</Button>
                                     ) : (
-                                        <Button type="submit" className="bg-primary hover:bg-primary/90">Submit Application</Button>
+                                        <Button type="submit" className="bg-primary hover:bg-primary/90" disabled={isSubmitting}>
+                                            {isSubmitting ? "Submitting..." : "Submit Application"}
+                                        </Button>
                                     )}
                                 </CardFooter>
                             </Card>

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { hashPassword, setSessionCookie, verifyPassword } from "@/lib/auth";
 
 export async function POST(request: Request) {
     try {
@@ -17,12 +18,21 @@ export async function POST(request: Request) {
             where: { email },
         });
 
-        if (!user || user.password !== password) { // In a real app, hash and compare properly!
+        if (!user || !(await verifyPassword(password, user.password))) {
             return NextResponse.json(
                 { error: "Invalid credentials" },
                 { status: 401 }
             );
         }
+
+        if (!user.password.startsWith("scrypt$")) {
+            await prisma.user.update({
+                where: { id: user.id },
+                data: { password: await hashPassword(password) },
+            });
+        }
+
+        await setSessionCookie(user);
 
         return NextResponse.json(
             {

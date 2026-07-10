@@ -3,7 +3,6 @@
 import { PerspectiveProvider } from "@/context/perspective-context";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/layout/app-sidebar";
-import { DemoToggle } from "@/components/demo-toggle";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePathname } from "next/navigation";
 
@@ -38,7 +37,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                                 </motion.div>
                             </AnimatePresence>
                         </div>
-                        <DemoToggle />
                     </main>
                 </div>
             </SidebarProvider>
