@@ -3,6 +3,7 @@
 import { useParams, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import {
     Card,
@@ -43,6 +44,9 @@ export default function ProfilePage() {
     const router = useRouter();
     const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
     const [selectedService, setSelectedService] = useState<any>(null);
+    const [selectedDate, setSelectedDate] = useState("");
+    const [bookingError, setBookingError] = useState("");
+    const [isBooking, setIsBooking] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
     const [consultant, setConsultant] = useState<any>(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -71,18 +75,42 @@ export default function ProfilePage() {
 
     const handleBook = (service: any) => {
         setSelectedService(service);
+        setSelectedDate("");
+        setBookingError("");
+        setIsSuccess(false);
         setIsCheckoutOpen(true);
     };
 
-    const handlePayment = () => {
-        // Simulate payment processing
-        setTimeout(() => {
+    const handlePayment = async () => {
+        setBookingError("");
+        setIsBooking(true);
+
+        try {
+            const res = await fetch("/api/bookings", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    serviceId: selectedService?.id,
+                    date: selectedDate,
+                }),
+            });
+            const data = await res.json();
+
+            if (!res.ok) {
+                throw new Error(data.error || "Unable to complete booking");
+            }
+
             setIsSuccess(true);
             setTimeout(() => {
                 setIsCheckoutOpen(false);
                 setIsSuccess(false);
+                setSelectedDate("");
             }, 3000);
-        }, 1500);
+        } catch (error) {
+            setBookingError(error instanceof Error ? error.message : "Unable to complete booking");
+        } finally {
+            setIsBooking(false);
+        }
     };
 
     return (
@@ -244,10 +272,19 @@ export default function ProfilePage() {
                                         <div className="flex items-center gap-3">
                                             <CalendarDays className="h-5 w-5 text-primary" />
                                             <div className="flex flex-col">
-                                                <span className="text-xs text-muted-foreground uppercase font-semibold">Date</span>
-                                                <span className="text-sm font-medium">Jan 30, 2026</span>
+                                                <span className="text-xs text-muted-foreground uppercase font-semibold">Status</span>
+                                                <span className="text-sm font-medium">Confirmed after booking</span>
                                             </div>
                                         </div>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <label className="text-xs font-semibold uppercase text-muted-foreground px-1">Session Date</label>
+                                        <Input
+                                            type="datetime-local"
+                                            value={selectedDate}
+                                            onChange={(event) => setSelectedDate(event.target.value)}
+                                            required
+                                        />
                                     </div>
                                     <div className="flex justify-between items-center text-lg font-bold px-1">
                                         <span>Total Amount</span>
@@ -261,10 +298,15 @@ export default function ProfilePage() {
                                             <CheckCircle2 className="ml-auto h-4 w-4 text-primary" />
                                         </div>
                                     </div>
+                                    {bookingError && (
+                                        <div className="rounded-md border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">
+                                            {bookingError}
+                                        </div>
+                                    )}
                                 </div>
                                 <DialogFooter>
-                                    <Button type="submit" className="w-full h-12 text-lg" onClick={handlePayment}>
-                                        Complete Secure Payment
+                                    <Button type="submit" className="w-full h-12 text-lg" onClick={handlePayment} disabled={isBooking || !selectedDate}>
+                                        {isBooking ? "Confirming..." : "Complete Secure Payment"}
                                     </Button>
                                 </DialogFooter>
                             </motion.div>

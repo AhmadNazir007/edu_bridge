@@ -1,11 +1,45 @@
 import { PrismaClient } from "@prisma/client";
 import * as fs from "fs";
 import * as path from "path";
+import * as crypto from "crypto";
 
 const prisma = new PrismaClient();
 
+async function hashPassword(password: string) {
+    const salt = crypto.randomBytes(16).toString("base64url");
+    const derivedKey = await new Promise<Buffer>((resolve, reject) => {
+        crypto.scrypt(password, salt, 64, (error, key) => {
+            if (error) reject(error);
+            else resolve(key);
+        });
+    });
+
+    return `scrypt$${salt}$${derivedKey.toString("base64url")}`;
+}
+
 async function main() {
     console.log("Seeding database...");
+
+    const adminEmail = process.env.ADMIN_EMAIL || "admin@edubridge.local";
+    const adminPassword = process.env.ADMIN_PASSWORD || "Admin12345!";
+    const adminName = process.env.ADMIN_NAME || "Edu Bridge Admin";
+
+    await prisma.user.upsert({
+        where: { email: adminEmail },
+        update: {
+            name: adminName,
+            password: await hashPassword(adminPassword),
+            role: "ADMIN",
+        },
+        create: {
+            email: adminEmail,
+            password: await hashPassword(adminPassword),
+            name: adminName,
+            role: "ADMIN",
+        },
+    });
+
+    console.log(`Admin user ready: ${adminEmail}`);
 
     const consultantsData = JSON.parse(
         fs.readFileSync(path.join(__dirname, "../src/data/consultants.json"), "utf8")
@@ -22,7 +56,7 @@ async function main() {
             create: {
                 id: c.id,
                 email: `${c.id}@edubridge.demo`,
-                password: "password123", // Default for demo
+                password: await hashPassword("password123"),
                 name: c.name,
                 avatar: c.avatar,
                 role: "CONSULTANT",
@@ -49,8 +83,17 @@ async function main() {
     }
 
     for (const s of servicesData) {
-        await prisma.service.create({
-            data: {
+        await prisma.service.upsert({
+            where: { id: s.id },
+            update: {
+                consultantId: s.consultantId,
+                title: s.title,
+                description: s.description,
+                price: s.price,
+                duration: s.duration,
+                type: s.type,
+            },
+            create: {
                 id: s.id,
                 consultantId: s.consultantId,
                 title: s.title,

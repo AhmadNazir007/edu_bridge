@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { hashPassword } from "@/lib/auth";
 
 export async function POST(request: Request) {
     try {
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
         const user = await prisma.user.create({
             data: {
                 email,
-                password, // In a real app, hash this!
+                password: await hashPassword(password),
                 name,
                 role: "STUDENT",
             },

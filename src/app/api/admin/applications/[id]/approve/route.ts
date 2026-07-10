@@ -1,11 +1,26 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { getCurrentUser, hashPassword } from "@/lib/auth";
+
+function normalizeList(value: string) {
+    return value
+        .split(/[,;]/)
+        .map((item) => item.trim())
+        .filter(Boolean)
+        .join(";");
+}
 
 export async function POST(
     request: Request,
     { params }: { params: Promise<{ id: string }> }
 ) {
     try {
+        const admin = await getCurrentUser();
+
+        if (!admin || admin.role !== "ADMIN") {
+            return NextResponse.json({ error: "Admin access required" }, { status: 403 });
+        }
+
         const { id } = await params;
 
         // 1. Get the application
@@ -39,7 +54,7 @@ export async function POST(
                     data: {
                         email: application.email,
                         name: `${application.firstName} ${application.lastName}`,
-                        password: "changeme", // In a real app, generate a reset token
+                        password: await hashPassword("changeme"),
                         role: "CONSULTANT",
                     },
                 });
@@ -51,16 +66,22 @@ export async function POST(
                 });
             }
 
-            // Create Consultant profile
-            const consultant = await tx.consultant.create({
-                data: {
+            const consultantData = {
+                specialty: application.specialty,
+                bio: application.bio,
+                location: application.location,
+                languages: "English",
+                countries: normalizeList(application.countries),
+                universities: normalizeList(application.universities),
+            };
+
+            // Create or update the Consultant profile. A user can only have one.
+            const consultant = await tx.consultant.upsert({
+                where: { userId: user.id },
+                update: consultantData,
+                create: {
                     userId: user.id,
-                    specialty: application.specialty,
-                    bio: application.bio,
-                    location: application.location,
-                    languages: "English", // Default for now
-                    countries: application.countries,
-                    universities: application.universities,
+                    ...consultantData,
                 },
             });
 

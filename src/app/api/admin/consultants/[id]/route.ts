@@ -1,11 +1,18 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { getCurrentUser } from "@/lib/auth";
 
 export async function DELETE(
     request: Request,
     { params }: { params: Promise<{ id: string }> }
 ) {
     try {
+        const admin = await getCurrentUser();
+
+        if (!admin || admin.role !== "ADMIN") {
+            return NextResponse.json({ error: "Admin access required" }, { status: 403 });
+        }
+
         const { id } = await params;
 
         // 1. Get the consultant to find the userId

@@ -35,8 +35,14 @@ export default function StudentLoginPage() {
                 throw new Error(data.error || "Login failed");
             }
 
-            // In a real app, save session/token
-            window.location.href = "/";
+            const nextPath = new URLSearchParams(window.location.search).get("next");
+            const roleHome = data.user?.role === "CONSULTANT"
+                ? "/consultant/dashboard"
+                : data.user?.role === "ADMIN"
+                    ? "/admin/dashboard"
+                    : "/";
+
+            window.location.href = nextPath || roleHome;
         } catch (err: any) {
             setError(err.message);
             setIsLoading(false);
